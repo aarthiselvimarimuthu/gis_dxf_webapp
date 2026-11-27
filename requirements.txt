@@ -1,0 +1,9 @@
+# Web layer
+Flask>=3.0
+
+# Conversion engine (same as Tool/requirements.txt)
+geopandas
+ezdxf
+pyproj
+shapely
+pyogrio

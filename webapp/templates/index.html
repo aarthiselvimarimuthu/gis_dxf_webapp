@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GIS2DXF Workspace</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23090b0c'/%3E%3Cpath d='M16 5v22M5 16h22' stroke='%2339ff88' stroke-width='2.4'/%3E%3Crect x='11' y='11' width='10' height='10' fill='none' stroke='%2339ff88' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/workspace.css') }}">
+</head>
+<body>
+
+<!-- ============================ ICON SPRITE ============================ -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 15V3m0 0L7 8m5-5 5 5"/><path d="M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></symbol>
+    <symbol id="i-folder-plus" viewBox="0 0 24 24"><path d="M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M12 10v6m-3-3h6"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3m-8 0 1 13h8l1-13"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z"/></symbol>
+    <symbol id="i-play-all" viewBox="0 0 24 24"><path d="M4 5v14l8-7zM13 5v14l8-7z"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8m0-4v4h4M4 13a8 8 0 0 0 14.3 4.9L20 16m0 4v-4h-4"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m0 0-5-5m5 5 5-5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></symbol>
+    <symbol id="i-log" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 12h7M9 16h7"/></symbol>
+    <symbol id="i-zoom-in" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.8-4.8M10.5 7.5v6m-3-3h6"/></symbol>
+    <symbol id="i-zoom-out" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.8-4.8M7.5 10.5h6"/></symbol>
+    <symbol id="i-extents" viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><rect x="8.5" y="8.5" width="7" height="7"/></symbol>
+    <symbol id="i-window" viewBox="0 0 24 24"><rect x="3.5" y="5.5" width="17" height="13" stroke-dasharray="3 2.2"/><path d="m14 14 6 6"/></symbol>
+    <symbol id="i-pan" viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M12 3l-3 3m3-3 3 3M12 21l-3-3m3 3 3-3M3 12l3-3m-3 3 3 3M21 12l-3-3m3 3-3 3"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24"><path d="M4 4h16v16H4zM4 9.3h16M4 14.6h16M9.3 4v16M14.6 4v16"/></symbol>
+    <symbol id="i-fill" viewBox="0 0 24 24"><path d="M5 6l7-3 7 4v8l-7 4-7-3z"/><path d="M5 6l7 4 7-3M12 10v9" opacity=".55"/></symbol>
+    <symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.2 0 2-.8 2-1.8 0-1.3-1.2-1.6-1.2-2.7 0-1 .8-1.5 1.8-1.5H17a4 4 0 0 0 4-4C21 6.6 17 3 12 3z"/><circle cx="7.5" cy="11" r="1.1"/><circle cx="10" cy="7" r="1.1"/><circle cx="14.5" cy="7" r="1.1"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-eye-off" viewBox="0 0 24 24"><path d="M3 3l18 18M10.6 5.1A10.6 10.6 0 0 1 12 5c6.4 0 10 7 10 7a17.6 17.6 0 0 1-3.2 4.1M6.6 6.6C3.7 8.4 2 12 2 12s3.6 7 10 7c1.7 0 3.2-.5 4.5-1.2M9.9 9.9a3 3 0 0 0 4.2 4.2"/></symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8m0-5v5h5"/><path d="M9 9l6 6m0-6-6 6"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="1.5"/><path d="M16 8V5.5A1.5 1.5 0 0 0 14.5 4h-9A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16H8"/></symbol>
+    <symbol id="i-broom" viewBox="0 0 24 24"><path d="M14 3 9.5 10M5 12h9l-1.5 9H6.5z"/><path d="M8.5 16v4M11 16v4"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5"/></symbol>
+    <symbol id="i-db" viewBox="0 0 24 24"><ellipse cx="12" cy="5.5" rx="7.5" ry="2.8"/><path d="M4.5 5.5v13c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8v-13M4.5 12c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.6 3.8 5.6 3.8 9s-1.2 6.4-3.8 9c-2.6-2.6-3.8-5.6-3.8-9S9.4 5.6 12 3z"/></symbol>
+    <symbol id="i-split" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="1"/><path d="M12 4.5v15"/></symbol>
+    <symbol id="i-cursor" viewBox="0 0 24 24"><path d="M5 3l14 7-6 2-2 6z"/></symbol>
+    <symbol id="i-isolate" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.5"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></symbol>
+  </defs>
+</svg>
+
+<div class="app" id="app">
+
+  <!-- ============================ TITLE BAR ============================ -->
+  <header class="titlebar">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 32 32"><rect x="1" y="1" width="30" height="30" rx="6"/><path d="M16 6v20M6 16h20"/><rect x="11.5" y="11.5" width="9" height="9"/></svg>
+      <span class="brand-name">GIS<b>2</b>DXF</span>
+      <span class="brand-sub">Workspace</span>
+    </div>
+    <nav class="menubar" aria-label="Main menu">
+      <div class="menu">
+        <button class="menu-btn">File</button>
+        <div class="menu-pop">
+          <button data-cmd="upload"><svg><use href="#i-upload"/></svg>Upload GIS files…<kbd>Ctrl+O</kbd></button>
+          <button data-cmd="download"><svg><use href="#i-download"/></svg>Download DXF<kbd>Ctrl+S</kbd></button>
+          <button data-cmd="downloadlog"><svg><use href="#i-log"/></svg>Download log</button>
+          <hr>
+          <button data-cmd="remove"><svg><use href="#i-trash"/></svg>Remove dataset</button>
+          <button data-cmd="reset" class="danger"><svg><use href="#i-reset"/></svg>Reset workspace…</button>
+        </div>
+      </div>
+      <div class="menu">
+        <button class="menu-btn">Convert</button>
+        <div class="menu-pop">
+          <button data-cmd="convert"><svg><use href="#i-play"/></svg>Convert active dataset<kbd>Ctrl+Enter</kbd></button>
+          <button data-cmd="convertall"><svg><use href="#i-play-all"/></svg>Convert all datasets</button>
+          <button data-cmd="inspect"><svg><use href="#i-refresh"/></svg>Re-inspect input</button>
+        </div>
+      </div>
+      <div class="menu">
+        <button class="menu-btn">View</button>
+        <div class="menu-pop">
+          <button data-cmd="view input">Input (GIS)<kbd>1</kbd></button>
+          <button data-cmd="view output">Output (DXF)<kbd>2</kbd></button>
+          <button data-cmd="view split">Split compare<kbd>3</kbd></button>
+          <hr>
+          <button data-cmd="zoom e"><svg><use href="#i-extents"/></svg>Zoom extents<kbd>ZE</kbd></button>
+          <button data-cmd="grid"><svg><use href="#i-grid"/></svg>Toggle grid<kbd>F7</kbd></button>
+          <button data-cmd="fill"><svg><use href="#i-fill"/></svg>Toggle polygon fill</button>
+          <button data-cmd="colors"><svg><use href="#i-palette"/></svg>Toggle layer colours</button>
+          <hr>
+          <button data-cmd="togglecmd">Toggle command line<kbd>Ctrl+9</kbd></button>
+        </div>
+      </div>
+      <div class="menu">
+        <button class="menu-btn">Help</button>
+        <div class="menu-pop">
+          <button data-cmd="help">Command reference</button>
+          <button data-cmd="shortcuts">Keyboard &amp; mouse</button>
+          <button data-cmd="about">About the engine</button>
+        </div>
+      </div>
+    </nav>
+    <div class="title-doc" id="titleDoc">No dataset</div>
+    <div class="title-right">
+      <span class="engine-badge" id="engineBadge" title="Conversion engine"><i class="dot"></i><span>Engine…</span></span>
+    </div>
+  </header>
+
+  <!-- ============================ RIBBON ============================ -->
+  <section class="ribbon" aria-label="Toolbar">
+    <div class="rgroup">
+      <div class="rbtns">
+        <button class="rbtn big" data-cmd="upload" title="Upload GIS files (Ctrl+O)"><svg><use href="#i-upload"/></svg><span>Upload</span></button>
+        <div class="rstack">
+          <button class="rbtn" data-cmd="inspect" title="Re-read the active input"><svg><use href="#i-refresh"/></svg><span>Re-inspect</span></button>
+          <button class="rbtn" data-cmd="remove" title="Remove the active dataset"><svg><use href="#i-trash"/></svg><span>Remove</span></button>
+        </div>
+      </div>
+      <div class="rcap">Input</div>
+    </div>
+    <div class="rgroup">
+      <div class="rbtns">
+        <button class="rbtn big primary" id="btnConvert" data-cmd="convert" title="Convert to DXF (Ctrl+Enter)"><svg><use href="#i-play"/></svg><span>Convert</span></button>
+        <div class="rstack">
+          <button class="rbtn" data-cmd="convertall" title="Convert every dataset"><svg><use href="#i-play-all"/></svg><span>Convert all</span></button>
+          <button class="rbtn" data-cmd="downloadlog" title="Download the conversion log"><svg><use href="#i-log"/></svg><span>Save log</span></button>
+        </div>
+      </div>
+      <div class="rcap">Convert</div>
+    </div>
+    <div class="rgroup">
+      <div class="rbtns">
+        <button class="rbtn big" id="btnDownload" data-cmd="download" title="Download DXF (Ctrl+S)"><svg><use href="#i-download"/></svg><span>Download DXF</span></button>
+      </div>
+      <div class="rcap">Output</div>
+    </div>
+    <div class="rgroup">
+      <div class="rbtns grid3">
+        <button class="rbtn icon" data-cmd="zoom in" title="Zoom in (+)"><svg><use href="#i-zoom-in"/></svg></button>
+        <button class="rbtn icon" data-cmd="zoom out" title="Zoom out (−)"><svg><use href="#i-zoom-out"/></svg></button>
+        <button class="rbtn icon" data-cmd="zoom e" title="Zoom extents (ZE · double middle-click)"><svg><use href="#i-extents"/></svg></button>
+        <button class="rbtn icon" data-cmd="zoom w" data-mode="window" title="Zoom window (ZOOM W) – drag a rectangle"><svg><use href="#i-window"/></svg></button>
+        <button class="rbtn icon" data-cmd="pan" data-mode="pan" title="Pan mode (PAN) – left-drag pans in any mode"><svg><use href="#i-pan"/></svg></button>
+        <button class="rbtn icon" data-cmd="select" data-mode="select" title="Select mode (Esc)"><svg><use href="#i-cursor"/></svg></button>
+      </div>
+      <div class="rcap">Navigate</div>
+    </div>
+    <div class="rgroup">
+      <div class="rbtns">
+        <div class="seg" id="viewSeg">
+          <button data-view="input" data-cmd="view input" title="Input GIS drawing (1)"><svg><use href="#i-globe"/></svg><span>Input</span></button>
+          <button data-view="output" data-cmd="view output" title="Generated DXF drawing (2)"><svg><use href="#i-file"/></svg><span>DXF</span></button>
+          <button data-view="split" data-cmd="view split" title="Side by side, synced (3)"><svg><use href="#i-split"/></svg><span>Split</span></button>
+        </div>
+        <div class="rstack">
+          <button class="rbtn toggle" data-toggle="grid" data-cmd="grid" title="Grid (F7)"><svg><use href="#i-grid"/></svg><span>Grid</span></button>
+          <button class="rbtn toggle" data-toggle="fill" data-cmd="fill" title="Fill closed polylines"><svg><use href="#i-fill"/></svg><span>Fill</span></button>
+        </div>
+        <div class="rstack">
+          <button class="rbtn toggle" data-toggle="colors" data-cmd="colors" title="Colour DXF layers individually instead of their true DXF colour"><svg><use href="#i-palette"/></svg><span>Layer tint</span></button>
+          <button class="rbtn" data-cmd="layers" title="Open the layer manager"><svg><use href="#i-layers"/></svg><span>Layers</span></button>
+        </div>
+      </div>
+      <div class="rcap">View</div>
+    </div>
+    <div class="rgroup end">
+      <div class="rbtns">
+        <button class="rbtn big danger" data-cmd="reset" title="Delete all files and start over"><svg><use href="#i-reset"/></svg><span>Reset</span></button>
+      </div>
+      <div class="rcap">Workspace</div>
+    </div>
+  </section>
+
+  <!-- ============================ MAIN ============================ -->
+  <main class="main">
+
+    <!-- ---------- LEFT: project browser ---------- -->
+    <aside class="panel left" id="leftPanel">
+      <div class="panel-head"><span>Project Browser</span><span class="count" id="dsCount">0</span></div>
+
+      <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Upload GIS files">
+        <svg class="dz-icon" viewBox="0 0 48 48"><path d="M24 30V10m0 0-8 8m8-8 8 8"/><path d="M8 30v6a4 4 0 0 0 4 4h24a4 4 0 0 0 4-4v-6"/></svg>
+        <div class="dz-title">Drop GIS files here</div>
+        <div class="dz-sub">Shapefile set · ZIP · GeoPackage · GeoJSON</div>
+        <button class="btn sm" id="browseBtn" type="button">Browse files</button>
+        <div class="dz-hint">For shapefiles include .shp .shx .dbf .prj (.cpg)</div>
+        <div class="upload-progress" id="uploadProgress" hidden>
+          <div class="up-label"><span id="upLabel">Uploading…</span><span id="upPct">0%</span></div>
+          <div class="bar"><i id="upBar"></i></div>
+        </div>
+      </div>
+      <input type="file" id="fileInput" multiple hidden accept=".shp,.shx,.dbf,.prj,.cpg,.qmd,.sbn,.sbx,.xml,.zip,.gpkg,.geojson,.json">
+
+      <div class="ds-list" id="dsList"></div>
+
+      <div class="panel-head sub"><span>Conversion Settings</span></div>
+      <form class="settings" id="settingsForm" autocomplete="off" onsubmit="return false">
+        <label class="field">
+          <span>Elevation field</span>
+          <select id="setElevField"></select>
+        </label>
+        <label class="switch">
+          <input type="checkbox" id="setUseElev">
+          <i></i><span>Use elevation (LWPOLYLINE / POINT Z)</span>
+        </label>
+        <label class="field">
+          <span>DXF version</span>
+          <select id="setDxfVersion">
+            {% for v in dxf_versions %}<option value="{{ v }}"{% if v == default_dxf_version %} selected{% endif %}>{{ v }}{% if v == 'R2018' %} · AutoCAD 2018+{% elif v == 'R2013' %} · AutoCAD 2013{% elif v == 'R2010' %} · AutoCAD 2010{% elif v == 'R2007' %} · AutoCAD 2007{% elif v == 'R2004' %} · AutoCAD 2004{% elif v == 'R2000' %} · AutoCAD 2000{% endif %}</option>{% endfor %}
+          </select>
+        </label>
+        <label class="field">
+          <span>Output file name</span>
+          <input type="text" id="setOutName" spellcheck="false" placeholder="name_Output.dxf">
+        </label>
+        <div class="crs-box" id="crsBox"><span class="k">CRS</span><span class="v" id="crsValue">—</span></div>
+        <p class="note">Coordinates are written unchanged (no reprojection). Every attribute is stored as XDATA <code>GIS_ATTRIBUTES</code>.</p>
+      </form>
+    </aside>
+
+    <!-- ---------- CENTER: drawing area ---------- -->
+    <section class="center">
+      <div class="vtabs">
+        <div class="vtab-list" id="vtabList">
+          <button class="vtab" data-view="input"><svg><use href="#i-globe"/></svg>Input · GIS</button>
+          <button class="vtab" data-view="output"><svg><use href="#i-file"/></svg>Output · DXF</button>
+          <button class="vtab" data-view="split"><svg><use href="#i-split"/></svg>Split compare</button>
+        </div>
+        <div class="vtab-info" id="vtabInfo">Model</div>
+      </div>
+
+      <div class="viewports" id="viewports" data-view="input">
+        <div class="viewport" id="vpInput" data-kind="input">
+          <div class="vp-label">[−][Top][2D Wireframe] <b>INPUT · GIS</b></div>
+          <canvas class="vp-canvas"></canvas><canvas class="vp-overlay"></canvas>
+          <div class="vp-empty"><div class="empty-mark"></div><h3>No input drawing</h3><p>Drop GIS files on the Project Browser to start.</p></div>
+        </div>
+        <div class="viewport" id="vpOutput" data-kind="output">
+          <div class="vp-label">[−][Top][2D Wireframe] <b>OUTPUT · DXF</b></div>
+          <canvas class="vp-canvas"></canvas><canvas class="vp-overlay"></canvas>
+          <div class="vp-empty"><div class="empty-mark"></div><h3>No DXF yet</h3><p>Press <b>Convert</b> to generate the DXF.<br>This view is read back from the DXF file itself.</p></div>
+        </div>
+
+        <div class="navbar" id="navbar">
+          <button data-cmd="zoom in" title="Zoom in"><svg><use href="#i-zoom-in"/></svg></button>
+          <button data-cmd="zoom out" title="Zoom out"><svg><use href="#i-zoom-out"/></svg></button>
+          <button data-cmd="zoom e" title="Zoom extents"><svg><use href="#i-extents"/></svg></button>
+          <button data-cmd="zoom w" data-mode="window" title="Zoom window"><svg><use href="#i-window"/></svg></button>
+          <button data-cmd="pan" data-mode="pan" title="Pan"><svg><use href="#i-pan"/></svg></button>
+        </div>
+
+        <div class="busy" id="busy" hidden>
+          <div class="busy-card">
+            <div class="scanner"><i></i><b></b></div>
+            <div class="busy-title" id="busyTitle">Converting…</div>
+            <div class="busy-stage" id="busyStage">Starting</div>
+            <div class="bar big"><i id="busyBar"></i></div>
+            <div class="busy-meta"><span id="busyPct">0%</span><span id="busyTime">0.0 s</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- command line / log -->
+      <div class="cmd" id="cmdPanel">
+        <div class="cmd-resize" id="cmdResize" title="Drag to resize"></div>
+        <div class="cmd-head">
+          <div class="cmd-tabs" id="logFilter">
+            <button class="on" data-level="all">All <i id="cntAll">0</i></button>
+            <button data-level="info">Info</button>
+            <button data-level="warn">Warnings <i id="cntWarn">0</i></button>
+            <button data-level="error">Errors <i id="cntErr">0</i></button>
+          </div>
+          <div class="cmd-actions">
+            <button data-cmd="copylog" title="Copy log"><svg><use href="#i-copy"/></svg></button>
+            <button data-cmd="downloadlog" title="Download log"><svg><use href="#i-log"/></svg></button>
+            <button data-cmd="clear" title="Clear console"><svg><use href="#i-broom"/></svg></button>
+            <button data-cmd="togglecmd" title="Collapse"><svg><use href="#i-chevron"/></svg></button>
+          </div>
+        </div>
+        <div class="cmd-log" id="cmdLog" role="log" aria-live="polite"></div>
+        <div class="cmd-input">
+          <span class="prompt" id="cmdPrompt">Command:</span>
+          <input id="cmdInput" spellcheck="false" autocomplete="off" placeholder="Type a command – HELP for the list">
+          <div class="cmd-suggest" id="cmdSuggest" hidden></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ---------- RIGHT: properties & layers ---------- -->
+    <aside class="panel right" id="rightPanel">
+      <div class="rtabs">
+        <button class="on" data-rtab="props">Properties</button>
+        <button data-rtab="layers">Layers <i id="layerCount">0</i></button>
+      </div>
+      <div class="rtab-body" id="rtabProps"></div>
+      <div class="rtab-body" id="rtabLayers" hidden>
+        <div class="layer-tools">
+          <span class="layer-src" id="layerSrc">—</span>
+          <input type="search" id="layerFilter" placeholder="Filter layers…">
+          <div class="lt-btns">
+            <button data-lcmd="on" title="All layers on">All on</button>
+            <button data-lcmd="off" title="All layers off">All off</button>
+            <button data-lcmd="invert" title="Invert visibility">Invert</button>
+          </div>
+        </div>
+        <div class="layer-list" id="layerList"></div>
+        <p class="note pad">Click the eye to toggle · double-click a layer to isolate it · click its name to zoom to it.</p>
+      </div>
+    </aside>
+  </main>
+
+  <!-- ============================ STATUS BAR ============================ -->
+  <footer class="statusbar">
+    <div class="sb-coords" id="sbCoords"><span>X</span><b id="sbX">—</b><span>Y</span><b id="sbY">—</b></div>
+    <div class="sb-toggles">
+      <button class="sb-t on" disabled>MODEL</button>
+      <button class="sb-t" data-toggle="grid" data-cmd="grid" title="F7">GRID</button>
+      <button class="sb-t" data-toggle="fill" data-cmd="fill">FILL</button>
+      <button class="sb-t" data-toggle="colors" data-cmd="colors">LAYER TINT</button>
+    </div>
+    <div class="sb-msg" id="sbMsg">Ready</div>
+    <div class="sb-right">
+      <span id="sbSel">—</span>
+      <span id="sbEnt">0 entities</span>
+      <span id="sbZoom">Zoom —</span>
+      <span id="sbCrs">CRS —</span>
+    </div>
+  </footer>
+</div>
+
+<!-- modal + toasts -->
+<div class="modal" id="modal" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <h3 id="modalTitle"></h3>
+    <div class="modal-body" id="modalBody"></div>
+    <div class="modal-actions"><button class="btn ghost" id="modalCancel">Cancel</button><button class="btn" id="modalOk">OK</button></div>
+  </div>
+</div>
+<div class="toasts" id="toasts"></div>
+<div class="drag-veil" id="dragVeil" hidden><div><svg viewBox="0 0 48 48"><path d="M24 30V10m0 0-8 8m8-8 8 8"/><path d="M8 30v6a4 4 0 0 0 4 4h24a4 4 0 0 0 4-4v-6"/></svg>Release to upload into the workspace</div></div>
+
+<script>
+window.APP_CONFIG = {
+  dxfVersions: {{ dxf_versions|tojson }},
+  defaultDxfVersion: {{ default_dxf_version|tojson }},
+  defaultElevationField: {{ default_elevation_field|tojson }},
+  maxUploadMb: {{ max_upload_mb|tojson }}
+};
+</script>
+<script src="{{ url_for('static', filename='js/viewer.js') }}"></script>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
